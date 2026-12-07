@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b2a">
+<title>FGD 2 - Presentasi 2 - Drainase, Trase, dan Simulasi</title>
+<style>
+:root{--bg:#0d1b2a;--panel:#15293f;--ink:#eef2f6;--muted:#a9b8c6;--water:#5cc0cc;--sand:#e3b768;--line:rgba(255,255,255,.14)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background:
+  repeating-radial-gradient(circle at 88% 12%,transparent 0 26px,rgba(92,192,204,.07) 26px 27px),
+  repeating-radial-gradient(circle at 8% 95%,transparent 0 30px,rgba(227,183,104,.05) 30px 31px),var(--bg)}
+button,select{font:inherit}
+
+/* Header */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:rgba(13,27,42,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.bar b{font-family:Georgia,'Noto Serif',serif;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .kanan{display:flex;align-items:center;gap:10px;flex:none}
+.no{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ikon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.suara-panel{display:none;position:fixed;z-index:21;top:calc(60px + env(safe-area-inset-top,0px));left:12px;right:12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.suara-panel.buka{display:block}
+.suara-panel label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.suara-panel select{width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0d1b2a;color:var(--ink);font-size:15px}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--water);transition:width .35s;z-index:30}
+
+/* Slide */
+.slide{display:none;position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(76px + env(safe-area-inset-top,0px)) clamp(18px,5vw,72px) calc(96px + env(safe-area-inset-bottom,0px))}
+.slide.aktif{display:block;animation:masuk .35s ease}
+@keyframes masuk{from{opacity:0}to{opacity:1}}
+.isi{min-height:100%;display:flex;align-items:center;gap:clamp(24px,4vw,64px);max-width:1180px;margin:0 auto}
+.teks{flex:1.05;min-width:0}
+.gambar{flex:.95;min-width:0}
+
+.label{display:inline-block;color:var(--water);font-size:clamp(14px,1.2vw,16px);font-weight:600;margin-bottom:14px;padding-bottom:6px;border-bottom:2px solid var(--sand)}
+h2{font-family:Georgia,'Noto Serif',serif;font-weight:700;font-size:clamp(26px,4.6vw,46px);line-height:1.2;margin-bottom:18px;text-wrap:balance}
+.teks p{font-size:clamp(17px,2.2vw,22px);line-height:1.7;color:#dbe4ec;max-width:62ch;text-align:left}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:22px;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid var(--water);background:transparent;color:var(--water);font-weight:600;font-size:16px;cursor:pointer}
+.btn:active{background:rgba(92,192,204,.15)}
+.btn.main{background:var(--water);color:#06222a}
+
+.gambar a{display:block;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);text-decoration:none}
+.gambar img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--panel)}
+.gambar .buka{position:absolute;right:10px;bottom:10px;background:var(--sand);color:#2a1d05;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.4);animation:denyut 2.4s ease-in-out infinite}
+@keyframes denyut{50%{box-shadow:0 0 0 6px rgba(227,183,104,.3)}}
+.gambar .frame{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.gambar .frame img{display:block}
+.tautan{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.gambar .tautan a{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 14px;border:0;border-radius:999px;background:var(--sand);color:#2a1d05;font-weight:700;font-size:15px;text-align:center}
+.gambar .tautan a:active{filter:brightness(.9)}
+.gambar figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--muted)}
+
+/* Sampul & penutup */
+.cover .isi{flex-direction:column;justify-content:center;text-align:center;max-width:860px}
+.cover h1{font-family:Georgia,'Noto Serif',serif;font-size:clamp(30px,6.2vw,60px);line-height:1.15;margin-bottom:14px;text-wrap:balance}
+.cover .sub{font-size:clamp(17px,2.4vw,24px);color:var(--sand);margin-bottom:22px}
+.cover p{font-size:clamp(17px,2.2vw,22px);line-height:1.7;color:#dbe4ec;max-width:60ch;text-align:center}
+.cover .label{align-self:center}
+
+
+/* Lambang Aceh Tamiang */
+.anim{opacity:0;transform:scale(.7);transform-box:fill-box;transform-origin:center;transition:opacity .6s ease,transform .6s cubic-bezier(.34,1.56,.64,1),filter .4s}
+.anim.show{opacity:1;transform:scale(1)}
+.anim.fokus{animation:nyala 1.8s ease-in-out infinite}
+@keyframes nyala{0%,100%{filter:drop-shadow(0 0 1px rgba(255,215,0,.15))}50%{filter:drop-shadow(0 0 12px rgba(255,215,0,1)) brightness(1.3)}}
+@media (prefers-reduced-motion:reduce){.anim.fokus{filter:drop-shadow(0 0 8px rgba(255,215,0,.95)) !important}}
+.lb .lambang{flex:.9;display:flex;flex-direction:column;align-items:center;margin:0}
+.lb .semboyan{margin-top:12px;text-align:center;font-family:Georgia,'Noto Serif',serif;font-weight:700;letter-spacing:.12em;color:var(--sand);font-size:clamp(14px,2.2vw,20px)}
+.lb .lambang svg{height:min(62dvh,520px);width:auto;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
+.lb .motto{color:var(--sand);font-style:italic;font-size:clamp(15px,2vw,19px);margin:-6px 0 14px}
+.lb .kartu{background:rgba(21,41,63,.85);border:1px solid var(--line);border-left:4px solid var(--sand);border-radius:14px;padding:16px 18px 18px;min-height:190px}
+.lb .kartu h3{font-family:Georgia,'Noto Serif',serif;font-size:clamp(18px,2.4vw,24px);line-height:1.3;margin-bottom:8px}
+.lb .kartu p{font-size:clamp(16px,2vw,19px);line-height:1.65}
+.lbctl{display:flex;gap:10px;margin-top:16px}
+.lbctl .btn{margin-top:0;width:auto;flex:none;padding:12px 20px}
+.lbctl .btn.main{flex:1}
+.dots2{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:820px){.lb .lambang svg{height:min(36dvh,300px)}.lb .kartu{min-height:0}}
+@media (max-height:520px) and (orientation:landscape){.lb .lambang svg{height:min(58dvh,270px)}.lb .kartu{min-height:0}.lb .kartu p{font-size:15px;line-height:1.5}}
+
+/* Navigasi */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(13,27,42,.94);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.nav button{min-height:48px;min-width:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+.nav button:active{background:#1d3a57}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#4a5d72;transition:.2s}
+.dot.aktif{width:22px;border-radius:999px;background:var(--water)}
+.nav .teks-nav{display:inline}
+
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* Ponsel (portrait) */
+@media (max-width:820px){
+  .isi{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:20px;min-height:0}
+  .cover .isi{align-items:center;justify-content:center;min-height:100%}
+  .gambar{order:-1}
+  .btn{width:100%;justify-content:center}
+  .cover .btn{max-width:340px}
+  .dots{display:none}
+  .nav button{flex:1}
+  .bar b{font-size:14px}
+}
+/* Ponsel (landscape) */
+@media (max-height:520px) and (orientation:landscape){
+  .slide{padding-top:calc(60px + env(safe-area-inset-top,0px));padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .isi{flex-direction:row !important;align-items:center;gap:24px}
+  .gambar{order:0}
+  .gambar img{aspect-ratio:4/3;max-height:52vh}
+  .teks p{font-size:15px;line-height:1.55}
+  h2{font-size:22px;margin-bottom:10px}
+  .btn{width:auto;margin-top:12px;min-height:44px}
+  .cover .isi{flex-direction:column !important}
+  .cover h1{font-size:28px}
+  .dots{display:flex}
+  .nav{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .nav button{min-height:42px;flex:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="bar">
+  <b>Presentasi 3 Focus Group Discussion 2 - "TRASE DAN SIMULASI"</b>
+  <div class="kanan">
+    <span class="no" id="no">1 / 10</span>
+    <button class="ikon" id="tombolSuara" aria-label="Pilih suara narasi" aria-expanded="false">🎙</button>
+  </div>
+</header>
+<div class="suara-panel" id="panelSuara">
+  <label for="pilihSuara">Suara narasi</label>
+  <select id="pilihSuara"><option>Memuat suara...</option></select>
+</div>
+
+<main id="deck"></main>
+<template id="tplLambang"><div class="isi lb"><figure class="lambang"><svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lambang Kabupaten Aceh Tamiang">
+      <g id="el-bingkai" class="anim">
+        <polygon points="150,10 285,105 235,330 65,330 15,105" fill="rgba(10,61,42,.55)" stroke="#ffd700" stroke-width="6"/>
+        <polygon points="150,22 274,110 227,320 73,320 26,110" fill="none" stroke="#1a9a4a" stroke-width="4"/>
+      </g>
+      <g id="el-bintang" class="anim"><polygon points="150,45 155,60 171,60 158,70 163,85 150,75 137,85 142,70 129,60 145,60" fill="#ffd700" stroke="#b8860b" stroke-width="1.5"/></g>
+      <g id="el-padi" class="anim">
+        <path d="M95,130 Q55,170 70,250 Q80,290 110,300" fill="none" stroke="#8B6914" stroke-width="3"/>
+        <g fill="#ffd700" stroke="#8B6914" stroke-width="1">
+          <ellipse cx="85" cy="150" rx="6" ry="12" transform="rotate(-40 85 150)"/><ellipse cx="78" cy="170" rx="6" ry="12" transform="rotate(-35 78 170)"/>
+          <ellipse cx="72" cy="192" rx="6" ry="12" transform="rotate(-30 72 192)"/><ellipse cx="68" cy="215" rx="6" ry="12" transform="rotate(-25 68 215)"/>
+          <ellipse cx="67" cy="238" rx="6" ry="12" transform="rotate(-20 67 238)"/><ellipse cx="70" cy="262" rx="6" ry="12" transform="rotate(-15 70 262)"/>
+          <ellipse cx="78" cy="285" rx="6" ry="12" transform="rotate(-10 78 285)"/>
+        </g>
+      </g>
+      <g id="el-kapas" class="anim">
+        <path d="M205,130 Q245,170 230,250 Q220,290 190,300" fill="none" stroke="#1a9a4a" stroke-width="3"/>
+        <g fill="#fff" stroke="#1a9a4a" stroke-width="1.5">
+          <circle cx="215" cy="150" r="7"/><circle cx="222" cy="170" r="7"/><circle cx="228" cy="192" r="7"/><circle cx="232" cy="215" r="7"/>
+          <circle cx="233" cy="238" r="7"/><circle cx="230" cy="262" r="7"/><circle cx="222" cy="285" r="7"/>
+        </g>
+      </g>
+      <g id="el-ikatan" class="anim">
+        <rect x="130" y="300" width="40" height="10" rx="3" fill="#8B6914"/>
+        <line x1="135" y1="305" x2="165" y2="305" stroke="#ffd700" stroke-width="2"/>
+        <line x1="135" y1="300" x2="165" y2="300" stroke="#ffd700" stroke-width="1"/><line x1="135" y1="310" x2="165" y2="310" stroke="#ffd700" stroke-width="1"/>
+      </g>
+      <g id="el-menara" class="anim">
+        <polygon points="150,110 138,175 162,175" fill="#ffd700" stroke="#8B6914" stroke-width="1.5"/>
+        <rect x="142" y="140" width="16" height="35" fill="#1a7a3a"/>
+        <g stroke="#ffd700" stroke-width="1.5"><line x1="142" y1="150" x2="158" y2="150"/><line x1="142" y1="160" x2="158" y2="160"/><line x1="142" y1="170" x2="158" y2="170"/></g>
+        <g stroke="#0a3d2a" stroke-width="1.5"><line x1="146" y1="140" x2="154" y2="175"/><line x1="154" y1="140" x2="146" y2="175"/></g>
+        <polygon points="150,90 145,110 155,110" fill="#ffd700" stroke="#8B6914" stroke-width="1.5"/>
+        <g stroke="#8B6914" stroke-width="2">
+          <line x1="140" y1="178" x2="160" y2="178"/><line x1="141" y1="185" x2="159" y2="185"/><line x1="142" y1="192" x2="158" y2="192"/><line x1="143" y1="199" x2="157" y2="199"/>
+          <line x1="144" y1="206" x2="156" y2="206"/><line x1="145" y1="213" x2="155" y2="213"/><line x1="146" y1="220" x2="154" y2="220"/>
+        </g>
+      </g>
+      <g id="el-riak" class="anim" fill="none" stroke="#5cc0cc" stroke-width="2.5">
+        <path d="M100,226 Q115,219 130,226 T160,226 T190,226"/><path d="M100,234 Q115,227 130,234 T160,234 T190,234"/>
+      </g>
+      <g id="el-buku" class="anim">
+        <path d="M110,250 Q130,242 150,250 Q170,242 190,250 L190,270 Q170,262 150,270 Q130,262 110,270 Z" fill="#ffd700" stroke="#8B6914" stroke-width="2"/>
+        <g stroke="#8B6914" stroke-width="1"><line x1="150" y1="250" x2="150" y2="270" stroke-width="1.5"/><line x1="120" y1="258" x2="140" y2="256"/><line x1="120" y1="264" x2="140" y2="262"/><line x1="160" y1="256" x2="180" y2="258"/><line x1="160" y1="262" x2="180" y2="264"/></g>
+      </g>
+      <g id="el-tepak" class="anim">
+        <rect x="115" y="275" width="70" height="25" rx="4" fill="#1a7a3a" stroke="#ffd700" stroke-width="2"/>
+        <rect x="120" y="280" width="60" height="15" rx="2" fill="#0a3d2a" stroke="#ffd700" stroke-width="1"/>
+        <g fill="#ffd700"><circle cx="130" cy="287" r="2"/><circle cx="140" cy="287" r="2"/><circle cx="150" cy="287" r="2"/><circle cx="160" cy="287" r="2"/><circle cx="170" cy="287" r="2"/></g>
+      </g>
+    </svg><figcaption class="semboyan">KASEH PAPE SETIE MATI</figcaption></figure><div class="teks"><span class="label" id="lbLabel">Lambang Daerah</span><h2>Lambang Kabupaten Aceh Tamiang</h2><div class="kartu" aria-live="polite"><h3 id="lbJudul"></h3><p id="lbTeks"></p></div><div class="lbctl"><button class="btn" id="lbPrev" aria-label="Elemen sebelumnya">←</button><button class="btn main" id="lbAuto">▶ Auto</button><button class="btn" id="lbNext" aria-label="Elemen berikutnya">→</button></div><div class="dots2" id="lbDots"></div></div></div></template>
+
+
+<nav class="nav">
+  <button id="prev" aria-label="Slide sebelumnya">← <span class="teks-nav">Sebelumnya</span></button>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="Slide berikutnya"><span class="teks-nav">Berikutnya</span> →</button>
+</nav>
+
+<script>
+const IMG='https://images.unsplash.com/';
+const S=[
+{cover:1,label:'FGD 2 • TRASE DAN SIMULASI',h:'Penyusunan Dokumen Database Drainase',sub:'Kawasan Kota Lintang dan Karang Baru',
+ b:'Pada pembahasan sebelumnya, tanah bercerita tentang ke mana air melangkah. Kali ini, kita yang menyiapkan jalurnya lewat "Trase Rencana Saluran Drainase", serta mensimulasikannya lewat peta.',
+ say:'Pada pembahasan sebelumnya, tanah bercerita tentang ke mana air melangkah. Kali ini, kita yang menyiapkan jalurnya lewat "Trase Rencana Saluran Drainase", serta mensimulasikannya lewat peta.',
+ bg:'photo-1439066615861-d1af74d74000?w=1600'},
+{label:'Drainase',h:'Drainase Itu Jalan Untuk Air',
+ b:'Drainase bukan sekadar saluran pembuangan, melainkan infrastruktur jalur khusus bagi air. Aliran air memerlukan jalur terarah. Ketiadaan jalur yang memadai akan memaksa air mencari ruangnya sendiri, yang berujung pada genangan dan banjir. Drainase berfungsi mengatur tata tertib aliran air agar dapat menuju hilir.',
+ say:'Drainase bukan sekadar saluran pembuangan, melainkan infrastruktur jalur khusus bagi air. Aliran air memerlukan jalur terarah. Ketiadaan jalur yang memadai akan memaksa air mencari ruangnya sendiri, yang berujung pada genangan dan banjir. Drainase berfungsi mengatur tata tertib aliran air agar dapat menuju hilir.',
+ img:'photo-1439066615861-d1af74d74000?w=1000',alt:'Drainase',href:'https://wadjidi3farid3-creator.github.io/Animasi-Drainase-Adalah-Infrastruktur-Jalur-Khusus-bagi-Air/',aksi:'Lihat Animasi',cap:'Drainase — Jalan khusus untuk air'},
+{label:'Trase',h:'Trase Itu Garis Jalan Air',
+ b:'Trase adalah garis rencana jalur aliran yang kita gambar di peta sebelum penggalian dimulai. Ia menjawab pertanyaan mendasar: ke mana air ini akan dialirkan? Trase yang ideal harus mengikuti kontur topografi dan kemiringan alami tanah.',
+ say:'Trase adalah garis rencana jalur aliran yang kita gambar di peta sebelum penggalian dimulai. Ia menjawab pertanyaan mendasar: ke mana air ini akan dialirkan? Trase yang ideal harus mengikuti kontur topografi dan kemiringan alami tanah.',
+ img:'photo-1524661135-423995f22d0b?w=1000',alt:'Trase',href:'https://wadjidi3farid3-creator.github.io/Animasi-Trase-Adalah-Garis-Jalan-Air/',aksi:'Lihat Animasi',cap:'Trase — Garis yang kita gambar di peta'},
+{cover:1,label:'Catchment Area',h:'Catchment Area, Wadahnya Air',
+ b:'Catchment area berfungsi sebagai wadah yang mengumpulkan seluruh air hujan di suatu area menuju satu titik keluaran. Luas area ini menentukan besarnya air yang harus ditampung, sehingga ukuran saluran harus menyesuaikan agar tidak terjadi luapan. Oleh karena itu, tentukan dulu luas catchment area sebelum menggambar trase.',
+ say:'Catchment area berfungsi sebagai wadah yang mengumpulkan seluruh air hujan di suatu area menuju satu titik keluaran. Luas area ini menentukan besarnya air yang harus ditampung, sehingga ukuran saluran harus menyesuaikan agar tidak terjadi luapan. Oleh karena itu, tentukan dulu luas catchment area sebelum menggambar trase.',
+ bg:'photo-1501785888041-af3ef285b470?w=1000'},
+{cover:1,label:'Drainase Atas',h:'Drainase Atas, Bentukan Topografi',
+ b:'Drainase atas atau jalur dan pola aliran air alami di bagian hulu bukan kita yang bentuk, melainkan warisan alami topografi. Bukit, punggungan, dan lembah menentukan ke mana air pertama kali mengalir. Limpasan dari area atas ini pasti turun ke kawasan kita.',
+ say:'Drainase atas atau jalur dan pola aliran air alami di bagian hulu bukan kita yang bentuk, melainkan warisan alami topografi. Bukit, punggungan, dan lembah menentukan ke mana air pertama kali mengalir. Limpasan dari area atas ini pasti turun ke kawasan kita.',
+ bg:'photo-1506905925346-21bda4d32df4?w=1000'},
+{cover:1,label:'Drainase Jalan',h:'Jalan Punya Dua Sisi, Kiri dan Kanan',
+ b:'Adanya jaringan jalan secara otomatis membelah area tangkapan air (catchment area) menjadi sub catchment area. Sub catchment area di sisi kiri jalan bertugas menampung air dari kawasan sebelah kiri jalan, begitu pula sebaliknya untuk sub catchment area sisi kanan jalan. Keduanya tidak boleh berakhir buntu, melainkan harus terhubung dan bermuara ke saluran pembuangan (outlet) masing-masing.',
+ say:'Adanya jaringan jalan secara otomatis membelah area tangkapan air (catchment area) menjadi sub catchment area. Sub catchment area di sisi kiri jalan bertugas menampung air dari kawasan sebelah kiri jalan, begitu pula sebaliknya untuk sub catchment area sisi kanan jalan. Keduanya tidak boleh berakhir buntu, melainkan harus terhubung dan bermuara ke saluran pembuangan (outlet) masing-masing.',
+ bg:'photo-1477959858617-67f85cf4f1df?w=1000'},
+{label:'1 • Akumulasi Aliran',h:'Model Akumulasi Aliran',
+ b:'Dengan memanfaatkan data elevasi (DEM), pemodelan akumulasi aliran membantu melihat ke mana air mengalir dan berkumpul di permukaan tanah, lalu membentuk alur sungai atau saluran alami yang mengikuti bentuk medan kawasan tersebut.',
+ say:'Dengan memanfaatkan data elevasi dem, pemodelan akumulasi aliran membantu melihat ke mana air mengalir dan berkumpul di permukaan tanah, lalu membentuk alur sungai atau saluran alami yang mengikuti bentuk medan kawasan tersebut.',
+ img:'photo-1524661135-423995f22d0b?w=1000',alt:'DEM Akumulasi Aliran',cap:'DEM Akumulasi Aliran',links:[{t:'Kota Lintang',h:'https://wadjidi3farid3-creator.github.io/1-GRID-CEK-KOTA-LINTANG/'},{t:'Karang Baru',h:'https://wadjidi3farid3-creator.github.io/1-GRID-CEK-KARANG-BARU/'}]},
+{label:'2 • Arah Panah Aliran',h:'Arah Panah Aliran — Ke Mana Air Mau Pergi',
+ b:'Arah panah menunjukkan pergerakan air mengikuti bentuk lahan. Dipadukan dengan basemap, peta ini memperlihatkan jalur aliran dari tiap titik sekaligus titik kumpul airnya.',
+ say:'Arah panah menunjukkan pergerakan air mengikuti bentuk lahan. Dipadukan dengan basemap, peta ini memperlihatkan jalur aliran dari tiap titik sekaligus titik kumpul airnya.',
+ img:'photo-1439066615861-d1af74d74000?w=1000',alt:'Arah panah aliran',cap:'Arah panah aliran air pada kawasan',links:[{t:'Kota Lintang',h:'https://wadjidi3farid3-creator.github.io/2A-ARAH-PANAH-ALIRAN-KOTA-LINTANG/'},{t:'Karang Baru',h:'https://github.com/wadjidi3farid3-creator/2B-ARAH-PANAH-ALIRAN-KARANG-BARU/'}]},
+{label:'3A • Simulasi Aliran',h:'Simulasi Aliran — Jalur Aliran Pada Kawasan',
+ b:'Dari panah, kita lanjut ke simulasi aliran. Ini adalah arah dan jalur aliran air permukaan yang dihitung dari DEM. Kita bisa melihat jalur mana yang dilalui air dari hulu sampai ke titik keluarnya.',
+ say:'Dari panah, kita lanjut ke simulasi aliran. Ini adalah arah dan jalur aliran air permukaan yang dihitung dari dem. Kita bisa melihat jalur mana yang dilalui air dari hulu sampai ke titik keluarnya.',
+ img:'photo-1464822759023-fed622ff2c3b?w=1000',alt:'Simulasi aliran',cap:'Simulasi aliran — Arah dan jalur aliran air permukaan',links:[{t:'Kota Lintang',h:'https://wadjidi3farid3-creator.github.io/3A-SIMULASI-ALIRAN-KOTA-LINTANG-/'},{t:'Karang Baru',h:'https://wadjidi3farid3-creator.github.io/3B-SIMULASI-ALIRAN-KARANG-BARU/'}]},
+{label:'3B • Arah Aliran Jalan',h:'Arah Aliran Jalan — Aliran di Badan Jalan',
+ b:'Aliran di kawasan saja belum cukup. Kita juga harus melihat aliran di badan jalan. Halaman ini menunjukkan arah aliran jalan, supaya kita tahu, apakah drainase kiri dan kanan jalan sudah menerima air dari sisinya masing-masing, dan apakah air di jalan mengalir ke arah muara, bukan tertahan atau berbalik arah.',
+ say:'Aliran di kawasan saja belum cukup. Kita juga harus melihat aliran di badan jalan. Halaman ini menunjukkan arah aliran jalan, supaya kita tahu, apakah drainase kiri dan kanan jalan sudah menerima air dari sisinya masing-masing, dan apakah air di jalan mengalir ke arah muara, bukan tertahan atau berbalik arah.',
+ img:'photo-1433086966358-54859d0ed716?w=1000',alt:'Arah aliran jalan',cap:'Arah aliran jalan — Aliran di badan jalan',links:[{t:'Kota Lintang',h:'https://wadjidi3farid3-creator.github.io/3BA-ARAH-ALIRAN-JALAN-KOTA-LINTANG/'},{t:'Karang Baru',h:'https://wadjidi3farid3-creator.github.io/3BB-ARAH-ALIRAN-JALAN-KARANG-BARU/'}]},
+{label:'4A • Penanganan Genangan',h:'Simulasi Penanganan Genangan — Kita Coba Dulu',
+ b:'Simulasi trase saluran untuk penanganan genangan. Kita coba dulu. Dengan Editor Simulasi, kita menggambar garis trase saluran, lalu melihat penampangnya, panjang, STA, koordinat, dan elevasi. Di sini kita belajar dari mencoba.',
+ say:'Simulasi trase saluran untuk penanganan genangan. Kita coba dulu. Dengan Editor Simulasi, kita menggambar garis trase saluran, lalu melihat penampangnya, panjang, es te a, koordinat, dan elevasi. Di sini kita belajar dari mencoba.',
+ img:'photo-1506905925346-21bda4d32df4?w=1000',alt:'Penanganan Genangan 1',cap:'Penarikan garis trase saluran',links:[{t:'Kota Lintang',h:'https://wadjidi3farid3-creator.github.io/4AA-SIMULASI-PENANGANAN-GENANGAN-KOTA-LINTANG-MANUAL/'},{t:'Karang Baru',h:'https://wadjidi3farid3-creator.github.io/4AB-SIMULASI-PENANGANAN-GENANGAN-KARANG-BARU-MANUAL/'}]},
+{label:'4B • Penanganan Genangan Arah Aliran',h:'Penanganan Genangan Dengan Orientasi Arah Aliran',
+ b:'Simulasi trase saluran penanganan genangan berbasis arah aliran jalan dan kawasan untuk memudahkan penarikan jalur sesuai orientasi aliran',
+ say:'Simulasi trase saluran penanganan genangan berbasis arah aliran jalan dan kawasan untuk memudahkan penarikan jalur sesuai orientasi aliran',
+ img:'photo-1441974231531-c6227db76b6e?w=1000',alt:'Penanganan Genangan 2',cap:'Penarikan garis trase saluran sesuai orientasi aliran',links:[{t:'Kota Lintang',h:'https://wadjidi3farid3-creator.github.io/4BA-SEIMULASI-PENANGANAN-GENANGAN-KOTA-LINTANG-REKOMENDASI/'},{t:'Karang Baru',h:'https://wadjidi3farid3-creator.github.io/4BB-SEIMULASI-PENANGANAN-GENANGAN-KARANG-BARU-REKOMENDASI/'}]},
+{cover:1,label:'Penutup',h:'Tanah Menulis, Kita Melanjutkan',sub:'Drainase, Catchment Area, Arah Aliran, Genangan, dan Trase Saluran',
+ b:'Pola aliran air alami di bagian hulu sudah ditentukan oleh topografi, dan besarnya bergantung pada catchment area. Saluran di kiri-kanan jalan serta saluran yang tidak berada di kiri maupun kanan jalanlah yang menampungnya. Lewat flow accumulation dari DEM arah aliran membantu kita menarik trase saluran.  Potensi genangan sudah disimulasikan penanganannya. Apakah mudah...!, Penarikan trase saluran akan jauh lebih mudah jika mengacu pada waktu konsentrasi (tc). Secara vektor arah, tc adalah waktu atas lintasan terjauh dari batas catchment area atau sub-catchment area menuju titik keluarnya, sehingga kita tinggal meneruskan saja trase saluran dari titik tersebut ke outlet akhir.',
+ say:'Apakah mudah...!, Penarikan trase saluran akan jauh lebih mudah jika mengacu pada waktu konsentrasi (tc). Secara vektor arah, tc adalah waktu atas lintasan terjauh dari batas catchment area atau sub-catchment area menuju titik keluarnya, sehingga kita tinggal meneruskan saja trase saluran dari titik tersebut ke outlet akhir.',
+ bg:'photo-1506905925346-21bda4d32df4?w=1600'},
+{lam:1,label:'Lambang Daerah'}
+];
+const deck=document.getElementById('deck'),dotsBox=document.getElementById('dots');
+function figur(d){
+  if(d.links){
+    return '<figure class="gambar"><div class="frame"><img loading="lazy" src="'+IMG+d.img+'" alt="'+d.alt+'"></div><div class="tautan">'+
+      d.links.map(l=>'<a href="'+l.h+'" target="_blank" rel="noopener">'+l.t+' ↗</a>').join('')+'</div><figcaption>'+d.cap+'</figcaption></figure>';
+  }
+  return '<figure class="gambar"><a href="'+d.href+'" target="_blank" rel="noopener" aria-label="'+d.aksi+'"><img loading="lazy" src="'+IMG+d.img+'" alt="'+d.alt+'"><span class="buka">'+d.aksi+' ↗</span></a><figcaption>'+d.cap+'</figcaption></figure>';
+}
+S.forEach((d,i)=>{
+  const el=document.createElement('section');
+  el.className='slide'+(d.cover?' cover':'')+(i==0?' aktif':'');
+  const say=d.say||d.b||'';
+  const tombol='<button class="btn main" data-say="'+say.replace(/"/g,'&quot;')+'">🔊 Dengarkan narasi</button>';
+  if(d.cover){
+    el.style.background='linear-gradient(rgba(13,27,42,.82),rgba(13,27,42,.94)),url('+IMG+d.bg+') center/cover';
+    el.innerHTML='<div class="isi"><span class="label">'+d.label+'</span><h1>'+d.h+'</h1>'+(d.sub?'<div class="sub">'+d.sub+'</div>':'')+'<p>'+d.b+'</p>'+tombol+'</div>';
+  }else if(d.lam){
+    el.innerHTML=document.getElementById('tplLambang').innerHTML;
+  }else{
+    el.innerHTML='<div class="isi"><div class="teks"><span class="label">'+d.label+'</span><h2>'+d.h+'</h2><p>'+d.b+'</p>'+tombol+'</div>'+
+      figur(d)+'</div>';
+  }
+  deck.appendChild(el);
+  const dt=document.createElement('div');dt.className='dot'+(i==0?' aktif':'');dotsBox.appendChild(dt);
+});
+const slides=document.querySelectorAll('.slide'),dots=document.querySelectorAll('.dot');
+let skrg=0;
+function tampil(){
+  slides.forEach((s,i)=>{s.classList.toggle('aktif',i==skrg);if(i==skrg)s.scrollTop=0});
+  dots.forEach((d,i)=>d.classList.toggle('aktif',i==skrg));
+  document.getElementById('progress').style.width=((skrg+1)/S.length*100)+'%';
+  document.getElementById('no').textContent=(skrg+1)+' / '+S.length;
+}
+function pindah(n){henti();if(typeof lbStop==='function')lbStop();skrg=(skrg+n+S.length)%S.length;tampil()}
+document.getElementById('prev').onclick=()=>pindah(-1);
+document.getElementById('next').onclick=()=>pindah(1);
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')pindah(1);if(e.key=='ArrowLeft')pindah(-1)});
+let x0=0,y0=0;
+document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)pindah(dx<0?1:-1);
+},{passive:true});
+
+/* Suara */
+const tts='speechSynthesis' in window;
+let suara=[],terisi=false,timer=null;
+const sel=document.getElementById('pilihSuara');
+function isiSuara(){
+  if(!tts||terisi)return;
+  const semua=speechSynthesis.getVoices();if(!semua.length)return;
+  const id=semua.filter(v=>(v.lang||'').toLowerCase().startsWith('id'));
+  suara=id.length?id:semua;
+  sel.innerHTML='';
+  suara.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o)});
+  terisi=true;
+}
+if(tts){speechSynthesis.onvoiceschanged=isiSuara;isiSuara();setTimeout(isiSuara,600)}
+else sel.innerHTML='<option>Suara tidak didukung browser ini</option>';
+let antrian=[],sesi=0,selesaiCb=null;
+function henti(){clearTimeout(timer);sesi++;antrian=[];selesaiCb=null;if(tts)speechSynthesis.cancel()}
+function bicara(t,cb){
+  henti();selesaiCb=cb||null;
+  if(!tts){if(cb)timer=setTimeout(cb,7000);return}
+  antrian=(t.match(/[^.!?;,]+[.!?;,]?/g)||[t]).map(s=>s.trim()).filter(Boolean);
+  timer=setTimeout(bacaBerikut,250);
+}
+function bacaBerikut(){
+  if(!antrian.length)return;
+  const s=sesi;
+  const u=new SpeechSynthesisUtterance(antrian.shift());
+  const v=suara[sel.value];
+  u.lang=(v&&v.lang)?v.lang:'id-ID';u.rate=.95;
+  if(v)u.voice=v;
+  u.onend=()=>{if(s!==sesi)return;if(antrian.length)bacaBerikut();else if(selesaiCb)selesaiCb()};
+  window.uAktif=u;
+  speechSynthesis.speak(u);
+}
+sel.onchange=()=>bicara('Halo, ini contoh suara narasi yang dipilih.');
+deck.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)bicara(b.dataset.say)});
+const tb=document.getElementById('tombolSuara'),pn=document.getElementById('panelSuara');
+tb.onclick=()=>{const o=pn.classList.toggle('buka');tb.setAttribute('aria-expanded',o)};
+const TL=[
+{id:'el-bingkai',j:'Bingkai Segi Lima (Kuning diapit Hijau)',t:'Melambangkan kemuliaan dalam kesejahteraan dan kemakmuran, sebagai daerah yang dalam kehidupan bernegara berada di bawah dasar falsafah Pancasila, serta kehidupan beragama dengan tuntunan Rukun Islam yang lima.'},
+{id:'el-bintang',j:'Bintang',t:'Lambang Ketuhanan. Masyarakat Tamiang dalam kehidupannya taat dan tunduk pada tuntunan syariat Islam, berdampingan dengan adat istiadat Tamiang.'},
+{id:'el-padi',j:'Pucuk Rebung dan Padi',t:'Lambang sejarah masyarakat Tamiang, yang kekuatan legendanya mengikat kehidupan masyarakat sebagai awal asal kata Tamiang. Melambangkan pertumbuhan yang kokoh dalam persatuan, yang muda menjadi benteng pelindung bagi yang lebih tua.'},
+{id:'el-kapas',j:'Kapas',t:'Melambangkan kehidupan pertanian yang membawa kemakmuran melalui usaha gigih, baik tanaman keras tahunan seperti kelapa sawit dan karet, maupun tanaman jangka pendek seperti palawija.'},
+{id:'el-ikatan',j:'Delapan Ikatan Padi dan Kapas',t:'Lambang persatuan masyarakat dari delapan kecamatan di Aceh Tamiang, yang terdiri dari berbagai etnis dan suku, antara lain Tamiang, Aceh, Gayo, Jawa, Batak, Minang, dan Tionghoa, yang hidup rukun, damai, dan bersatu.'},
+{id:'el-menara',j:'Menara Minyak',t:'Lambang sumber daya hasil bumi berupa minyak dan gas bumi yang dikelola Pertamina, serta lambang kelautan sebagai kekayaan hasil laut dan sarana transportasi perdagangan.'},
+{id:'el-riak',j:'Dua Riak Air Laut dan Tujuh Anak Tangga',t:'Melambangkan hari lahir Kabupaten Aceh Tamiang, yaitu tanggal 2 Juli 2002. Kelahiran ini didukung potensi Pertamina dan kelautan, seperti tambak udang dan ikan, sebagai aset pendapatan daerah.'},
+{id:'el-buku',j:'Buku',t:'Lambang ilmu pengetahuan bagi sumber daya manusia, yang dapat meningkatkan kualitas melalui peningkatan minat baca terhadap sumber-sumber ilmu pengetahuan.'},
+{id:'el-tepak',j:'Tepak Sireh',t:'Lambang adat tiga suku perkauman di Tamiang, yaitu Aceh, Tamiang, dan Gayo. Melambangkan persahabatan, persaudaraan, perdamaian, dan tata krama, sebagaimana pepatah: Mulie Kaom Bersireh Tepak, Kembang Kerabat Manih Bahase.'}
+];
+const g=id=>document.getElementById(id);
+let lbIdx=0,lbAuto=false;
+const lbDotsBox=g('lbDots');
+TL.forEach(()=>{const d=document.createElement('div');d.className='dot';lbDotsBox.appendChild(d)});
+function lbRender(){
+  TL.forEach((e,k)=>{const el=g(e.id);el.classList.toggle('show',lbIdx>=k);el.classList.toggle('fokus',lbIdx==k)});
+  g('lbJudul').textContent=TL[lbIdx].j;g('lbTeks').textContent=TL[lbIdx].t;
+  g('lbLabel').textContent='Elemen '+(lbIdx+1)+' dari '+TL.length;
+  [...lbDotsBox.children].forEach((d,k)=>{d.className='dot'+(k==lbIdx?' aktif':k<lbIdx?' selesai':'')});
+  g('lbPrev').disabled=lbIdx==0;g('lbNext').disabled=lbIdx==TL.length-1;
+  g('lbAuto').textContent=lbAuto?'⏸ Jeda':(lbIdx==TL.length-1?'⟲ Ulangi Auto':'▶ Auto');
+}
+function lbStop(){lbAuto=false;henti();lbRender()}
+function lbNarasi(){
+  const e=TL[lbIdx];
+  bicara(e.j+'. '+e.t,()=>{
+    if(!lbAuto)return;
+    if(lbIdx<TL.length-1){timer=setTimeout(()=>{if(lbAuto){lbIdx++;lbRender();lbNarasi()}},700)}
+    else lbStop();
+  });
+}
+g('lbPrev').onclick=()=>{lbStop();lbIdx--;lbRender()};
+g('lbNext').onclick=()=>{lbStop();lbIdx++;lbRender()};
+g('lbAuto').onclick=()=>{
+  if(lbAuto){lbStop();return}
+  if(lbIdx==TL.length-1)lbIdx=0;
+  lbAuto=true;lbRender();lbNarasi();
+};
+lbRender();
+tampil();
+</script>
+</body>
+</html>
